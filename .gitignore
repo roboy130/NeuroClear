@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+
+.venv/
+venv/
+
+neuroclear.db
+
+.idea/
+.vscode/
+
+.DS_Store
