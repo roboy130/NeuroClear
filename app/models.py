@@ -3,14 +3,22 @@ from sqlalchemy import (
     Column,
     Date,
     DateTime,
+    Enum,
     ForeignKey,
     Integer,
     String
 )
 
 from sqlalchemy.orm import relationship
-
 from app.database import Base
+from app.enums import (
+    TreatmentSlotStatus,
+    DoseStatus,
+    InjectionValidationStatus,
+    AlertSeverity,
+    AlertStatus,
+    AlertType,
+)
 
 
 class Caregiver(Base):
@@ -49,7 +57,10 @@ class TreatmentSlot(Base):
     scheduled_date = Column(Date)
     window_start = Column(DateTime)
     window_end = Column(DateTime)
-    status = Column(String)
+    status = Column(
+        Enum(TreatmentSlotStatus),
+        default=TreatmentSlotStatus.SCHEDULED
+    )
 
 class Shipment(Base):
     __tablename__ = "shipments"
@@ -67,7 +78,10 @@ class Dose(Base):
 
     id = Column(Integer, primary_key=True)
     shipment_id = Column(Integer, ForeignKey("shipments.id"))
-    status = Column(String)
+    status = Column(
+        Enum(DoseStatus),
+        default=DoseStatus.AVAILABLE
+    )
 
 class InjectionEvent(Base):
     __tablename__ = "injection_events"
@@ -77,7 +91,9 @@ class InjectionEvent(Base):
     slot_id = Column(Integer, ForeignKey("treatment_slots.id"))
     dose_id = Column(Integer, ForeignKey("doses.id"))
     timestamp = Column(DateTime)
-    validation_status = Column(String)
+    validation_status = Column(
+        Enum(InjectionValidationStatus)
+    )
 
 class SymptomReport(Base):
     __tablename__ = "symptom_reports"
@@ -98,9 +114,12 @@ class Alert(Base):
 
     id = Column(Integer, primary_key=True)
     patient_id = Column(Integer, ForeignKey("patients.id"))
-    type = Column(String)
-    severity = Column(String)
-    status = Column(String)
+    type = Column(Enum(AlertType))
+    severity = Column(Enum(AlertSeverity))
+    status = Column(
+        Enum(AlertStatus),
+        default=AlertStatus.NEW
+    )
     created_at = Column(DateTime)
     resolved_at = Column(DateTime)
 
