@@ -6,6 +6,7 @@ from app.models import (
     Dose,
     InjectionEvent,
     TreatmentSlot,
+    TreatmentPlan,
     SymptomReport
 )
 
@@ -78,11 +79,23 @@ def log_injection(
     patient_id: int
 ):
 
-    slot = get_active_treatment_slot(
-        db,
-        patient_id
-    )
+    def get_active_treatment_slot(
+        db: Session,
+        patient_id: int
+):
+        now = datetime.now(timezone.utc)
 
+        return (
+            db.query(TreatmentSlot)
+            .join(TreatmentPlan)
+            .filter(TreatmentPlan.patient_id == patient_id)
+            .filter(TreatmentSlot.window_start <= now)
+            .filter(TreatmentSlot.window_end >= now)
+            .first()
+        )
+    
+    slot = get_active_treatment_slot(db, patient_id)
+    
     if not slot:
 
         return {

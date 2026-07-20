@@ -124,3 +124,15 @@ class Alert(Base):
     created_at = Column(DateTime)
     resolved_at = Column(DateTime)
 
+class CheckInEvent(Base):
+    __tablename__ = "check_in_events"
+
+    id = Column(Integer, primary_key=True)
+    patient_id = Column(
+        Integer,
+        ForeignKey("patients.id")
+    )
+    
+    timestamp = Column(DateTime)
+    completed = Column(Boolean)
+    symptoms_reported = Column(Boolean)
