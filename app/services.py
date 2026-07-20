@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -7,7 +7,8 @@ from app.models import (
     InjectionEvent,
     TreatmentSlot,
     TreatmentPlan,
-    SymptomReport
+    SymptomReport,
+    CheckInEvent
 )
 
 from app.enums import (
@@ -241,4 +242,120 @@ def evaluate_symptoms(
         "clinic_alert": False,
         "caregiver_alert": False,
         "message": "Symptoms recorded."
+    }
+
+def evaluate_checkin_compliance(
+    db: Session,
+    patient_id: int
+):
+
+    now = datetime.now(timezone.utc)
+    print("NOW:", now)
+
+    # Find the start of the current treatment week
+    week_start = now.replace(
+        hour=0,
+        minute=0,
+        second=0,
+        microsecond=0
+    ) - timedelta(days=now.weekday())
+
+    week_end = week_start.replace(
+        hour=23,
+        minute=59,
+        second=59
+    ) + timedelta(days=6)
+    
+    print("WEEK START:", week_start)
+    print("WEEK END:", week_end)
+
+    checkins = (
+        db.query(CheckInEvent)
+        .filter(
+            CheckInEvent.patient_id == patient_id,
+            CheckInEvent.timestamp >= week_start,
+            CheckInEvent.timestamp <= week_end,
+            CheckInEvent.completed == True
+        )
+        .all()
+    )
+
+    print("FOUND CHECKINS:", len(checkins))
+
+    for checkin in checkins:
+        print(
+            "FOUND:",
+            checkin.timestamp,
+            checkin.completed
+        )
+    
+    completed_checkins = [
+        c for c in checkins
+        if c.completed
+    ]
+
+    count = len(completed_checkins)
+
+
+    if count == 1:
+
+        create_alert(
+            db,
+            patient_id,
+            AlertType.MISSED_CHECKIN,
+            AlertSeverity.MEDIUM
+        )
+
+        db.commit()
+
+        return {
+            "caregiver_alert": True,
+            "clinic_alert": False,
+            "message": "One missed check-in detected. Caregiver notified."
+        }
+
+
+    elif count == 0:
+
+        create_alert(
+            db,
+            patient_id,
+            AlertType.MISSED_CHECKIN,
+            AlertSeverity.HIGH
+        )
+
+        db.commit()
+
+        return {
+            "caregiver_alert": True,
+            "clinic_alert": True,
+            "message": "No check-ins completed. Caregiver and clinic notified."
+        }
+
+    return {
+        "caregiver_alert": False,
+        "clinic_alert": False,
+        "message": "Check-in compliance acceptable."
+    }
+
+def create_checkin(
+    db: Session,
+    patient_id: int,
+    symptoms_reported: bool
+):
+
+    checkin = CheckInEvent(
+        patient_id=patient_id,
+        timestamp=datetime.now(timezone.utc),
+        completed=True,
+        symptoms_reported=symptoms_reported
+    )
+
+    db.add(checkin)
+    db.commit()
+    db.refresh(checkin)
+
+    return {
+        "success": True,
+        "message": "Check-in recorded."
     }

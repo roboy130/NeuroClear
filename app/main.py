@@ -2,7 +2,89 @@ from fastapi import FastAPI
 
 from app.database import engine
 from app.models import Base
+from app.database import SessionLocal
+from sqlalchemy.orm import Session
+from fastapi import Depends
+from app.services import evaluate_checkin_compliance
+from app.schemas import CheckInRequest
+from app.services import create_checkin
+from app.schemas import (
+    InjectionRequest,
+    SymptomRequest
+)
+
+from app.services import (
+    log_injection,
+    evaluate_symptoms
+)
 
 app = FastAPI()
 
 Base.metadata.create_all(bind=engine)
+
+def get_db():
+    db = SessionLocal()
+
+    try:
+        yield db
+
+    finally:
+        db.close()
+
+@app.get("/")
+def root():
+    return {"message": "NeuroClear API is running"}
+
+@app.post("/inject")
+def inject(
+    request: InjectionRequest,
+    db: Session = Depends(get_db)
+):
+
+    result = log_injection(
+        db,
+        request.patient_id
+    )
+
+    return result
+
+@app.post("/symptoms")
+def submit_symptoms(
+    request: SymptomRequest,
+    db: Session = Depends(get_db)
+):
+
+    result = evaluate_symptoms(
+        db,
+        request.patient_id,
+        request.symptoms
+    )
+
+    return result
+
+@app.post("/checkins/evaluate/{patient_id}")
+def evaluate_checkins(
+    patient_id: int,
+    db: Session = Depends(get_db)
+):
+
+    result = evaluate_checkin_compliance(
+        db,
+        patient_id
+    )
+
+    return result
+
+@app.post("/checkins")
+def submit_checkin(
+    request: CheckInRequest,
+    db: Session = Depends(get_db)
+):
+
+    result = create_checkin(
+        db,
+        request.patient_id,
+        request.symptoms_reported
+    )
+
+    return result

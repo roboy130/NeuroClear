@@ -16,6 +16,11 @@ from app.enums import (
     DoseStatus
 )
 
+from app.database import engine
+from app.models import Base
+
+Base.metadata.create_all(bind=engine)
+
 db = SessionLocal()
 
 #preventing duplicates
@@ -92,7 +97,7 @@ for week in range(4):
     )
 
     db.add(monday_slot)
-    
+
     #Create the Thursday slot
     thursday_slot = TreatmentSlot(
         plan_id=plan.id,

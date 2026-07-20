@@ -10,7 +10,7 @@ class InjectionResponse(BaseModel):
     message: str
 
 
-class SymptomRequest(BaseModel):
+class Symptoms(BaseModel):
     patient_id: int
 
     headache: bool = False
@@ -40,3 +40,11 @@ class DashboardResponse(BaseModel):
     next_injection: str
     doses_remaining: int
     active_alerts: int
+
+class SymptomRequest(BaseModel):
+    patient_id: int
+    symptoms: Symptoms
+
+class CheckInRequest(BaseModel):
+    patient_id: int
+    symptoms_reported: bool = False
