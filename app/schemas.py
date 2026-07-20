@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from datetime import datetime
 
 
 class InjectionRequest(BaseModel):
@@ -28,12 +29,20 @@ class SymptomResponse(BaseModel):
     message: str
 
 
+
 class AlertResponse(BaseModel):
-    patient_id: int
-    alert_type: str
+
+    id: int
+    type: str
     severity: str
     status: str
+    resolved_at: datetime | None
+    patient_id: int
+    timestamp: datetime | None
+    created_at: datetime
 
+    class Config:
+        from_attributes = True
 
 class DashboardResponse(BaseModel):
     patient_name: str

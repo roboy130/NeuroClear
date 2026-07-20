@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Clinic Dashboard</title>
+
+    <link rel="stylesheet" href="/static/styles.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>NeuroClear Clinic Dashboard</h1>
+
+    <div class="card">
+
+        <h2>Open Alerts</h2>
+
+        <div id="alerts"></div>
+
+        <button onclick="loadAlerts()">
+            Refresh Alerts
+        </button>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Demo Scenarios</h2>
+
+        <button onclick="loadScenario('normal')">
+            Normal
+        </button>
+
+        <button onclick="loadScenario('one_missed')">
+            One Missed
+        </button>
+
+        <button onclick="loadScenario('two_missed')">
+            Two Missed
+        </button>
+
+        <button onclick="evaluateCompliance()">
+            Evaluate Compliance
+        </button>
+
+        <p id="demo-result"></p>
+
+    </div>
+
+</div>
+
+<script>
+
+async function loadAlerts() {
+
+    const response = await fetch("/alerts");
+    const alerts = await response.json();
+
+    let html = "";
+
+    if (alerts.length === 0) {
+
+        html = "<p>No active alerts.</p>";
+
+    } else {
+
+        for (const alert of alerts) {
+
+            html += `
+                <div>
+
+                     <strong>${alert.type}</strong><br>
+
+                    Severity: ${alert.severity}<br>
+
+                    Status: ${alert.status}<br>
+
+                    Created: ${alert.created_at}
+
+                </div>
+
+                <hr>
+            `;
+        }
+
+    }
+
+    document.getElementById("alerts").innerHTML = html;
+
+}
+
+async function loadScenario(name) {
+
+    const response = await fetch(`/demo/1/${name}`, {
+        method: "POST"
+    });
+
+    const data = await response.json();
+
+    document.getElementById("demo-result").innerHTML =
+        data.message;
+
+    loadAlerts();
+
+}
+
+async function evaluateCompliance() {
+
+    const response = await fetch("/checkins/evaluate/1", {
+        method: "POST"
+    });
+
+    const data = await response.json();
+
+    document.getElementById("demo-result").innerHTML =
+        data.message;
+
+    loadAlerts();
+
+}
+
+loadAlerts();
+
+</script>
+
+</body>
+
+</html>

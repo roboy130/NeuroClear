@@ -232,7 +232,7 @@ def evaluate_symptoms(
         return {
             "clinic_alert": True,
             "caregiver_alert": True,
-            "message": "Multiple low-risk symptoms detected. Escalation required"
+            "message": "Multiple low-risk symptoms detected. Escalation required."
         }
 
 
@@ -335,7 +335,7 @@ def evaluate_checkin_compliance(
     return {
         "caregiver_alert": False,
         "clinic_alert": False,
-        "message": "Check-in compliance acceptable."
+        "message": "Check-in compliance acceptable"
     }
 
 def create_checkin(
@@ -357,7 +357,7 @@ def create_checkin(
 
     return {
         "success": True,
-        "message": "Check-in recorded."
+        "message": "Check-in recorded"
     }
 
 def load_demo_scenario(
@@ -408,7 +408,7 @@ def load_demo_scenario(
     db.commit()
 
     return {
-        "message": f"{scenario} scenario loaded."
+        "message": f"{scenario} scenario loaded"
     }
 
 def get_active_alerts(db: Session):

@@ -117,6 +117,7 @@ class Alert(Base):
     patient_id = Column(Integer, ForeignKey("patients.id"))
     type = Column(Enum(AlertType))
     severity = Column(Enum(AlertSeverity))
+    timestamp = Column(DateTime)
     status = Column(
         Enum(AlertStatus),
         default=AlertStatus.NEW

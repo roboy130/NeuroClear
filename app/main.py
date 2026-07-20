@@ -10,10 +10,14 @@ from app.schemas import CheckInRequest
 from app.services import create_checkin
 from app.services import load_demo_scenario
 from app.services import get_active_alerts
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+from fastapi import Request
 
 from app.schemas import (
     InjectionRequest,
-    SymptomRequest
+    SymptomRequest,
+    AlertResponse
 )
 
 from app.services import (
@@ -22,6 +26,9 @@ from app.services import (
 )
 
 app = FastAPI()
+
+templates = Jinja2Templates(directory="app/templates")
+from fastapi.staticfiles import StaticFiles
 
 Base.metadata.create_all(bind=engine)
 
@@ -105,9 +112,38 @@ def demo(
         scenario
     )
 
-@app.get("/alerts")
+@app.get("/alerts", response_model=list[AlertResponse])
 def alerts(
     db: Session = Depends(get_db)
 ):
 
     return get_active_alerts(db)
+
+
+app.mount(
+    "/static",
+    StaticFiles(directory="app/static"),
+    name="static"
+)
+
+@app.get("/patient", response_class=HTMLResponse)
+def patient_page(request: Request):
+
+    return templates.TemplateResponse(
+        request,
+        "patient.html",
+        {
+            "title": "NeuroClear Patient Portal"
+        }
+    )
+
+@app.get("/clinic", response_class=HTMLResponse)
+def patient_page(request: Request):
+
+    return templates.TemplateResponse(
+        request,
+        "clinic.html",
+        {
+            "title": "NeuroClear Clinic Portal"
+        }
+    )

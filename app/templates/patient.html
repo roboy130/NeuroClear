@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>{{ title }}</title>
+
+    <link rel="stylesheet" href="/static/styles.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>NeuroClear Patient Portal</h1>
+
+    <div class="card">
+
+        <h2>Patient</h2>
+
+        <p><strong>Name:</strong> Robert Langdon</p>
+
+        <p><strong>Next Injection:</strong> Monday (Dose 1)</p>
+
+        <p><strong>Remaining Doses:</strong> 8</p>
+
+    </div>
+
+  <div class="card">
+
+        <h2>Injection</h2>
+
+        <button onclick="logInjection()">
+            Log Injection
+        </button>
+
+        <p id="injection-result"></p>
+
+    </div>
+
+<div class="card">
+
+        <h2>Weekly Check-In</h2>
+
+        <button onclick="completeCheckin()">
+
+            Complete Check-In
+
+        </button>
+
+        <p id="checkin-result"></p>
+
+</div>
+
+    <div class="card">
+
+        <h2>Symptoms</h2>
+
+        <form action="/submit-symptoms" method="post">
+
+            <label><input type="checkbox" id="headache" name="headache"> Headache</label><br>
+
+            <label><input type="checkbox" id="confusion" name="confusion"> Confusion</label><br>
+
+            <label><input type="checkbox" id="visual_changes" name="visual_changes"> Visual Changes</label><br>
+
+            <label><input type="checkbox" id="dizziness" name="dizziness"> Dizziness</label><br>
+
+            <label><input type="checkbox" id="weakness" name="weakness"> Weakness</label><br>
+
+            <label><input type="checkbox" id="gait_changes" name="gait_changes"> Gait Changes</label><br>
+
+            <label><input type="checkbox" id="nausea" name="nausea"> Nausea</label><br><br>
+
+            <button type="submit">
+
+                Submit Symptoms
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+
+async function logInjection(){
+
+    const response = await fetch("/inject",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+
+            patient_id:1
+
+        })
+
+    });
+
+    const data = await response.json();
+
+    document.getElementById("injection-result").innerHTML =
+        data.message;
+
+}
+
+async function completeCheckin(){
+
+    const response = await fetch("/checkins",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+
+            patient_id:1
+
+        })
+
+    });
+
+    const data = await response.json();
+
+    document.getElementById("checkin-result").innerHTML =
+        data.message;
+
+}
+
+async function submitSymptoms(){
+
+    const body = {
+
+        patient_id:1,
+
+        symptoms:{
+
+            headache:
+                document.getElementById("headache").checked,
+
+            confusion:
+                document.getElementById("confusion").checked,
+
+            visual_changes:
+                document.getElementById("visual_changes").checked,
+
+            dizziness:
+                document.getElementById("dizziness").checked,
+
+            weakness:
+                document.getElementById("weakness").checked,
+
+            gait_changes:
+                document.getElementById("gait_changes").checked,
+
+            nausea:
+                document.getElementById("nausea").checked
+
+        }
+
+    };
+
+    const response = await fetch("/symptoms",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify(body)
+
+    });
+
+    const data = await response.json();
+
+    document.getElementById("symptom-result").innerHTML =
+        data.message;
+
+}
+
+</script>
+
+</body>
+
+</html>
