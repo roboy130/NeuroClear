@@ -101,6 +101,7 @@ class SymptomReport(Base):
     id = Column(Integer, primary_key=True)
     patient_id = Column(Integer, ForeignKey("patients.id"))
     timestamp = Column(DateTime)
+    risk_level = Column(String)
     headache = Column(Boolean)
     confusion = Column(Boolean)
     visual_changes = Column(Boolean)

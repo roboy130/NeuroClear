@@ -143,3 +143,89 @@ def log_injection(
         "message": "Injection successfully recorded."
     }
 
+def has_high_risk_symptom(symptoms):
+
+    return any(
+        [
+            symptoms.confusion,
+            symptoms.visual_changes,
+            symptoms.weakness,
+            symptoms.gait_changes
+        ]
+    )
+
+def count_low_risk_symptoms(symptoms):
+
+    return sum(
+        [
+            symptoms.headache,
+            symptoms.dizziness,
+            symptoms.nausea
+        ]
+    )
+def evaluate_symptoms(
+    db: Session,
+    patient_id: int,
+    symptoms
+):
+
+    report = SymptomReport(
+        patient_id=patient_id,
+        timestamp=datetime.now(timezone.utc),
+        headache=symptoms.headache,
+        confusion=symptoms.confusion,
+        visual_changes=symptoms.visual_changes,
+        dizziness=symptoms.dizziness,
+        weakness=symptoms.weakness,
+        gait_changes=symptoms.gait_changes,
+        nausea=symptoms.nausea
+    )
+
+    db.add(report)
+
+    high_risk = has_high_risk_symptom(symptoms)
+
+    low_risk_count = count_low_risk_symptoms(symptoms)
+
+    if high_risk:
+
+        create_alert(
+            db,
+            patient_id,
+            AlertType.HIGH_RISK_SYMPTOM,
+            AlertSeverity.HIGH
+        )
+        
+        db.commit()
+        
+        return {
+            "clinic_alert": True,
+            "caregiver_alert": True,
+            "message": "High-risk ARIA symptom detected. Escalation required."
+        }
+    
+    elif low_risk_count >= 2:
+
+        create_alert(
+            db,
+            patient_id,
+            AlertType.MULTIPLE_SYMPTOMS,
+            AlertSeverity.HIGH
+        )
+        
+        db.commit()
+        
+        return {
+            "clinic_alert": True,
+            "caregiver_alert": True,
+            "message": "Multiple low-risk symptoms detected. Escalation required"
+        }
+
+
+    db.commit()
+
+    return {
+        "clinic_alert": False,
+        "caregiver_alert": False,
+        "message": "Symptoms recorded."
+    }
