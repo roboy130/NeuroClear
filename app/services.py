@@ -359,3 +359,64 @@ def create_checkin(
         "success": True,
         "message": "Check-in recorded."
     }
+
+def load_demo_scenario(
+    db: Session,
+    patient_id: int,
+    scenario: str
+):
+    db.query(CheckInEvent).filter(
+        CheckInEvent.patient_id == patient_id
+    ).delete()
+
+    db.query(Alert).filter(
+        Alert.patient_id == patient_id
+    ).delete()
+
+    db.commit()
+
+    if scenario == "normal":
+
+        db.add(CheckInEvent(
+            patient_id=patient_id,
+            timestamp=datetime.now(timezone.utc),
+            completed=True,
+            symptoms_reported=False
+        ))
+
+        db.add(CheckInEvent(
+            patient_id=patient_id,
+            timestamp=datetime.now(timezone.utc),
+            completed=True,
+            symptoms_reported=False
+        ))
+
+    elif scenario == "one_missed":
+
+        db.add(CheckInEvent(
+            patient_id=patient_id,
+            timestamp=datetime.now(timezone.utc),
+            completed=True,
+            symptoms_reported=False
+        ))
+
+    elif scenario == "two_missed":
+
+        # intentionally create no check-ins
+        pass
+
+    db.commit()
+
+    return {
+        "message": f"{scenario} scenario loaded."
+    }
+
+def get_active_alerts(db: Session):
+
+    alerts = (
+        db.query(Alert)
+        .order_by(Alert.timestamp.desc())
+        .all()
+    )
+
+    return alerts

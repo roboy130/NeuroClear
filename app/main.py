@@ -8,6 +8,9 @@ from fastapi import Depends
 from app.services import evaluate_checkin_compliance
 from app.schemas import CheckInRequest
 from app.services import create_checkin
+from app.services import load_demo_scenario
+from app.services import get_active_alerts
+
 from app.schemas import (
     InjectionRequest,
     SymptomRequest
@@ -88,3 +91,23 @@ def submit_checkin(
     )
 
     return result
+
+@app.post("/demo/{patient_id}/{scenario}")
+def demo(
+    patient_id: int,
+    scenario: str,
+    db: Session = Depends(get_db)
+):
+
+    return load_demo_scenario(
+        db,
+        patient_id,
+        scenario
+    )
+
+@app.get("/alerts")
+def alerts(
+    db: Session = Depends(get_db)
+):
+
+    return get_active_alerts(db)
