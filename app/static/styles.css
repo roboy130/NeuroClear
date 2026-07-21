@@ -50,3 +50,32 @@ button:hover{
 
     background:#16395a;
 }
+
+.alert-card {
+
+    padding: 15px;
+    margin-bottom: 10px;
+    border-left: 6px solid;
+
+}
+
+
+.alert-card.high {
+
+    border-color: red;
+
+}
+
+
+.alert-card.medium {
+
+    border-color: orange;
+
+}
+
+
+.alert-card.low {
+
+    border-color: green;
+
+}

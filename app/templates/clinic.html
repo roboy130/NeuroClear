@@ -70,14 +70,33 @@ async function loadAlerts() {
 
         for (const alert of alerts) {
 
-            html += `
-                <div>
+            let severityClass = "";
 
-                     <strong>${alert.type}</strong><br>
+            if (alert.severity === "High") {
+
+                severityClass = "high";
+
+            } else if (alert.severity === "Medium") {
+
+                severityClass = "medium";
+
+            } else {
+
+                severityClass = "low";
+
+            }
+
+
+            html += `
+                <div class="alert-card ${severityClass}">
+
+                    <strong>${alert.type}</strong><br>
 
                     Severity: ${alert.severity}<br>
 
                     Status: ${alert.status}<br>
+
+                    Patient: ${alert.patient_name}<br>
 
                     Created: ${alert.created_at}
 
@@ -85,8 +104,8 @@ async function loadAlerts() {
 
                 <hr>
             `;
-        }
-
+        }          
+    
     }
 
     document.getElementById("alerts").innerHTML = html;

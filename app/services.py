@@ -411,12 +411,15 @@ def load_demo_scenario(
         "message": f"{scenario} scenario loaded"
     }
 
-def get_active_alerts(db: Session):
+def get_active_alerts(db):
 
-    alerts = (
-        db.query(Alert)
-        .order_by(Alert.timestamp.desc())
-        .all()
-    )
+    alerts = db.query(Alert).all()
+
+    for alert in alerts:
+
+        alert.patient_name = (
+            f"{alert.patient.first_name} "
+            f"{alert.patient.last_name}"
+        )
 
     return alerts

@@ -31,6 +31,7 @@ class SymptomResponse(BaseModel):
 class AlertResponse(BaseModel):
 
     id: int
+    patient_name: str
     type: str
     severity: str
     status: str

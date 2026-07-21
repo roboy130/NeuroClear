@@ -118,6 +118,7 @@ class Alert(Base):
     type = Column(Enum(AlertType))
     severity = Column(Enum(AlertSeverity))
     timestamp = Column(DateTime)
+    patient = relationship("Patient")
     status = Column(
         Enum(AlertStatus),
         default=AlertStatus.NEW
