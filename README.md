@@ -47,20 +47,6 @@ Frontend:
 - Patient identification
 - Severity-based alert visualization
 
-## Architecture
-                 Patient Portal
-                      |
-                      |
-                  FastAPI API
-                      |
-       -------------------------------
-       |              |              |
-   Services       Database       Alert System
-                      |
-                  PostgreSQL/SQLite
-                      |
-              Clinic Dashboard
-
 ## Demo Scenarios
 
 ### High-risk symptom
