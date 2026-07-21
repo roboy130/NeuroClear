@@ -47,16 +47,5 @@ Frontend:
 - Patient identification
 - Severity-based alert visualization
 
-## Demo Scenarios
-
-### High-risk symptom
-
-Patient reports:
-- Confusion
-
-Result:
-- High severity alert generated
-- Clinic notified
-- Caregiver notified
 
 
