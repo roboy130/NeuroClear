@@ -48,7 +48,6 @@ Frontend:
 - Severity-based alert visualization
 
 ## Architecture
-
                  Patient Portal
                       |
                       |
