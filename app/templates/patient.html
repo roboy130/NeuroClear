@@ -57,29 +57,29 @@
 
         <h2>Symptoms</h2>
 
-        <form action="/submit-symptoms" method="post">
+        <div>
 
-            <label><input type="checkbox" id="headache" name="headache"> Headache</label><br>
+            <label><input type="checkbox" id="headache"> Headache</label><br>
 
-            <label><input type="checkbox" id="confusion" name="confusion"> Confusion</label><br>
+            <label><input type="checkbox" id="confusion"> Confusion</label><br>
 
-            <label><input type="checkbox" id="visual_changes" name="visual_changes"> Visual Changes</label><br>
+            <label><input type="checkbox" id="visual_changes"> Visual Changes</label><br>
 
-            <label><input type="checkbox" id="dizziness" name="dizziness"> Dizziness</label><br>
+            <label><input type="checkbox" id="dizziness"> Dizziness</label><br>
 
-            <label><input type="checkbox" id="weakness" name="weakness"> Weakness</label><br>
+            <label><input type="checkbox" id="weakness"> Weakness</label><br>
 
-            <label><input type="checkbox" id="gait_changes" name="gait_changes"> Gait Changes</label><br>
+            <label><input type="checkbox" id="gait_changes"> Gait Changes</label><br>
 
-            <label><input type="checkbox" id="nausea" name="nausea"> Nausea</label><br><br>
+            <label><input type="checkbox" id="nausea"> Nausea</label><br><br>
 
-            <button type="submit">
-
-                Submit Symptoms
-
+            <button onclick="submitSymptoms()">
+                 Submit Symptoms
             </button>
 
-        </form>
+            <p id="symptom-result"></p>
+
+        </div>
 
     </div>
 
@@ -170,7 +170,9 @@ async function submitSymptoms(){
 
     };
 
-    const response = await fetch("/symptoms",{
+    console.log(body);
+    
+    const response = await fetch("/symptoms", {
 
         method:"POST",
 
@@ -182,8 +184,12 @@ async function submitSymptoms(){
 
     });
 
+
     const data = await response.json();
 
+    console.log("Status:", response.status);
+    console.log(data);
+    
     document.getElementById("symptom-result").innerHTML =
         data.message;
 

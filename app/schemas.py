@@ -12,8 +12,6 @@ class InjectionResponse(BaseModel):
 
 
 class Symptoms(BaseModel):
-    patient_id: int
-
     headache: bool = False
     confusion: bool = False
     visual_changes: bool = False
